@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using System.Diagnostics;
 using GameHub.App.Providers;
 using Photino.NET;
 
@@ -19,14 +20,31 @@ class Program
             var msg = JsonDocument.Parse(message).RootElement;
             var type = msg.GetProperty("type").GetString();
 
-            if (type == "ping")
+            if (type == "getGames")
             {
-                var steam = new SteamProvider();
-                var reply = JsonSerializer.Serialize(new { id = 1, type = "pong", payload = await steam.ScanInstalledGamesAsync() });
+                ILibraryProvider[] providers = [new SteamProvider(), new EpicProvider()];
+                var results = await Task.WhenAll(providers.Select(p => p.ScanInstalledGamesAsync()));
+                var games = results.SelectMany(p => p).ToList();
+                var reply = JsonSerializer.Serialize(new { type = "games", payload = games }, new  JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
                 win.SendWebMessage(reply);
+            }
+            else if (type == "launchGame")
+            {
+                string launchUri = msg.GetProperty("launchUri").GetString();
+                if(ValidateUri(launchUri))
+                    Process.Start(new ProcessStartInfo(launchUri) { UseShellExecute = true });
             }
         });
         
         window.WaitForClose();
+    }
+
+    static bool ValidateUri(string uri)
+    {
+        if (string.IsNullOrEmpty(uri))
+            return false;
+        if (uri.StartsWith("steam://") || uri.StartsWith("com.epicgames.launcher://"))
+            return true;
+        return false;
     }
 }

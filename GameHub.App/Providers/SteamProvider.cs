@@ -11,7 +11,6 @@ public class SteamProvider : ILibraryProvider
 
     public SteamProvider()
     {
-        Name = "Steam";
         LibraryPath = @"C:\Program Files (x86)\Steam\steamapps";
     }
     public async Task<List<Game>> ScanInstalledGamesAsync()
@@ -41,7 +40,7 @@ public class SteamProvider : ILibraryProvider
     async Task<List<string>> GetLibraryPaths()
     {
         List<string> paths = new List<string>();
-string content = await File.ReadAllTextAsync(Path.Combine(LibraryPath, "libraryfolders.vdf"));
+        string content = await File.ReadAllTextAsync(Path.Combine(LibraryPath, "libraryfolders.vdf"));
         foreach (Match match in Regex.Matches(content, @"""path""\s*""([^""]*)"""))
             paths.Add(Path.Combine(match.Groups[1].Value.Replace(@"\\", @"\"), "steamapps"));
         return paths;
