@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { getGameCards as getGameCards } from './components/GameCard.tsx'
+import { useEffect, useState } from "react";
+import { getGameCards } from "./components/GameCard.tsx";
+import { getDealCards } from "./components/DealCard.tsx";
 
 export interface Game {
   id: string;
@@ -10,24 +11,60 @@ export interface Game {
   launchUri: string;
 }
 
+export interface Deal {
+  dealId: string;
+  title: string;
+  storeId: string;
+  salePrice: string;
+  normalPrice: string;
+  savings: string;
+  thumb: string;
+  dealUrl: string;
+}
+
 export default function App() {
   const [games, setGames] = useState<Game[]>([]);
+  const [deals, setDeals] = useState<Deal[]>([]);
+  const [activeTab, setActiveTab] = useState<"library" | "deals">("library");
 
   useEffect(() => {
     (window as any).external.receiveMessage((raw: string) => {
       const msg = JSON.parse(raw);
-      if(msg.type === "games") 
-          setGames(msg.payload);
+      if (msg.type === "games") setGames(msg.payload);
+      else if (msg.type === "deals") setDeals(msg.payload);
     });
-    (window as any).external.sendMessage(JSON.stringify({type: "getGames"}));
+    (window as any).external.sendMessage(JSON.stringify({ type: "getGames" }));
   }, []);
 
   return (
     <div>
-      {getGameCards(games)}
+      <div>
+        <button
+          onClick={() => setActiveTab("library")}
+          style={{
+            backgroundColor: activeTab === "library" ? "#007bff" : "#f8f9fa",
+          }}
+        >
+          Library
+        </button>
+        <button
+          onClick={() => {
+            setActiveTab("deals");
+            if (deals.length === 0) {
+              (window as any).external.sendMessage(
+                JSON.stringify({ type: "getDeals" }),
+              );
+            }
+          }}
+          style={{
+            backgroundColor: activeTab === "deals" ? "#007bff" : "#f8f9fa",
+          }}
+        >
+          Deals
+        </button>
+      </div>
+      {activeTab === "library" && <div>{getGameCards(games)}</div>}
+      {activeTab === "deals" && <div>{getDealCards(deals)}</div>}
     </div>
   );
-
-  
 }
-

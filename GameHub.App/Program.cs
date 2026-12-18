@@ -1,6 +1,8 @@
 ﻿using System.Text.Json;
 using System.Diagnostics;
+using GameHub.App.Models;
 using GameHub.App.Providers;
+using GameHub.App.Services;
 using Photino.NET;
 
 class Program
@@ -34,6 +36,11 @@ class Program
                 if(ValidateUri(launchUri))
                     Process.Start(new ProcessStartInfo(launchUri) { UseShellExecute = true });
             }
+            else if (type == "getDeals")
+            {
+                List<Deal> deals = await new CheapSharkService().GetDealsAsync();
+                win.SendWebMessage(JsonSerializer.Serialize(new {type = "deals", payload = deals }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+            }
         });
         
         window.WaitForClose();
@@ -43,7 +50,7 @@ class Program
     {
         if (string.IsNullOrEmpty(uri))
             return false;
-        if (uri.StartsWith("steam://") || uri.StartsWith("com.epicgames.launcher://"))
+        if (uri.StartsWith("steam://") || uri.StartsWith("com.epicgames.launcher://") || uri.StartsWith("https://www.cheapshark.com/"))
             return true;
         return false;
     }
