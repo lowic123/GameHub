@@ -6,5 +6,6 @@ public record Game(
     string Launcher,
     string InstallPath,
     string CoverImageUrl,
-    string LaunchUri
+    string LaunchUri,
+    bool IsFavorite = false
 );
