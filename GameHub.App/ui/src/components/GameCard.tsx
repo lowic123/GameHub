@@ -20,6 +20,16 @@ export function getGameCards(games: Game[]) {
             )
           }
         >
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              (window as any).external.sendMessage(
+                JSON.stringify({ type: "toggleFavorite", id: game.id }),
+              );
+            }}
+          >
+            {game.isFavorite ? "★" : "☆"}
+          </button>
           {game.coverImageUrl ? (
             <img
               src={game.coverImageUrl}

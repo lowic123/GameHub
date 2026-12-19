@@ -9,6 +9,7 @@ export interface Game {
   installPath: string;
   coverImageUrl: string;
   launchUri: string;
+  isFavorite: boolean;
 }
 
 export interface Deal {
@@ -26,6 +27,7 @@ export default function App() {
   const [games, setGames] = useState<Game[]>([]);
   const [deals, setDeals] = useState<Deal[]>([]);
   const [activeTab, setActiveTab] = useState<"library" | "deals">("library");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     (window as any).external.receiveMessage((raw: string) => {
@@ -38,6 +40,13 @@ export default function App() {
 
   return (
     <div>
+      <div>
+        <input
+          placeholder="Search..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
       <div>
         <button
           onClick={() => setActiveTab("library")}
@@ -63,8 +72,24 @@ export default function App() {
           Deals
         </button>
       </div>
-      {activeTab === "library" && <div>{getGameCards(games)}</div>}
-      {activeTab === "deals" && <div>{getDealCards(deals)}</div>}
+      {activeTab === "library" && (
+        <div>
+          {getGameCards(
+            games.filter((game) =>
+              game.title.toLowerCase().includes(search.toLowerCase()),
+            ),
+          )}
+        </div>
+      )}
+      {activeTab === "deals" && (
+        <div>
+          {getDealCards(
+            deals.filter((deal) =>
+              deal.title.toLowerCase().includes(search.toLowerCase()),
+            ),
+          )}
+        </div>
+      )}
     </div>
   );
 }

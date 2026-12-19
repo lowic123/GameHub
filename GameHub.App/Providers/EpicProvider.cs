@@ -21,7 +21,7 @@ public class EpicProvider : ILibraryProvider
             var root = JsonDocument.Parse(line).RootElement;
             if (!root.TryGetProperty("installationId", out var idProp))
                 continue;
-            if (!root.TryGetProperty("complete", out var compProp) || compProp.GetBoolean())
+            if (!root.TryGetProperty("complete", out var compProp) || !compProp.GetBoolean())
                 continue;
 
             string? ns = root.GetProperty("namespace").GetString();
@@ -29,7 +29,7 @@ public class EpicProvider : ILibraryProvider
                 continue;
             string? dir = root.GetProperty("dir").GetString();
             if (!Directory.Exists(dir))
-                return games;
+                continue;
             string? installationId = root.GetProperty("installationId").GetString();
             string? itemId = root.GetProperty("itemId").GetString();
             string? artifactId = root.GetProperty("artifactId").GetString();

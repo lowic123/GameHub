@@ -29,6 +29,10 @@ public class CheapSharkService
             string dealUrl = $"https://www.cheapshark.com/redirect?dealID={dealId}";
             deals.Add(new Deal(dealId, title, storeId, salePrice , normalPrice, savings,  thumb, dealUrl));
         }
-        return deals;
+
+        return deals
+            .OrderBy(d => decimal.Parse(d.SalePrice, System.Globalization.CultureInfo.InvariantCulture))
+            .DistinctBy(d => d.Title, StringComparer.OrdinalIgnoreCase)
+            .ToList();
     }
 }

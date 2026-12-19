@@ -10,6 +10,8 @@ class Program
     [STAThread]
     static void Main(string[] args)
     {
+        var db = new DatabaseService();
+        db.Initialize();
         var window = new PhotinoWindow()
             .SetTitle("GameHub")
             .SetSize(1280, 800)
@@ -24,10 +26,12 @@ class Program
 
             if (type == "getGames")
             {
+                win.SendWebMessage(JsonSerializer.Serialize(new {type = "games", payload = db.GetGames()}, new JsonSerializerOptions {PropertyNamingPolicy = JsonNamingPolicy.CamelCase}));
                 ILibraryProvider[] providers = [new SteamProvider(), new EpicProvider()];
                 var results = await Task.WhenAll(providers.Select(p => p.ScanInstalledGamesAsync()));
                 var games = results.SelectMany(p => p).ToList();
-                var reply = JsonSerializer.Serialize(new { type = "games", payload = games }, new  JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+                db.SaveGames(games);
+                var reply = JsonSerializer.Serialize(new { type = "games", payload = db.GetGames() }, new  JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
                 win.SendWebMessage(reply);
             }
             else if (type == "launchGame")
@@ -40,6 +44,12 @@ class Program
             {
                 List<Deal> deals = await new CheapSharkService().GetDealsAsync();
                 win.SendWebMessage(JsonSerializer.Serialize(new {type = "deals", payload = deals }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
+            }
+            else if (type == "toggleFavorite")
+            {
+                string id = msg.GetProperty("id").GetString();
+                db.ToggleFavorite(id);
+                win.SendWebMessage(JsonSerializer.Serialize(new {type = "games", payload = db.GetGames()}, new JsonSerializerOptions() {PropertyNamingPolicy = JsonNamingPolicy.CamelCase }));
             }
         });
         
